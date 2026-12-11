@@ -21,10 +21,12 @@ const criteria = [
  {icon:"♡",name:"Tình nguyện tốt",description:"Hoạt động tình nguyện và cộng đồng",value:91},
  {icon:"◎",name:"Hội nhập tốt",description:"Ngoại ngữ, kỹ năng và hội nhập",value:59}
 ];
-const roleLabels:Record<string,string>={STUDENT:"Sinh viên",FACULTY_REVIEWER:"Cán bộ thẩm định cấp khoa",UNIVERSITY_REVIEWER:"Cán bộ thẩm định cấp trường",SYSTEM_ADMIN:"Quản trị hệ thống"};\nconst titles:Record<string,string>={"Tổng quan":"Tổng quan hệ thống","Quản lý sinh viên":"Quản lý sinh viên","Hồ sơ đăng ký":"Hồ sơ đăng ký xét danh hiệu","Tiêu chí & minh chứng":"Tiêu chí & minh chứng","Thẩm định hồ sơ":"Thẩm định hồ sơ","Kết quả xét chọn":"Kết quả xét chọn","Thống kê báo cáo":"Thống kê & báo cáo","Quản lý tài khoản":"Quản lý tài khoản","Cấu hình hệ thống":"Cấu hình hệ thống"};
+const roleLabels:Record<string,string>={STUDENT:"Sinh viên",FACULTY_REVIEWER:"Cán bộ thẩm định cấp khoa",UNIVERSITY_REVIEWER:"Cán bộ thẩm định cấp trường",SYSTEM_ADMIN:"Quản trị hệ thống"};
+const titles:Record<string,string>={"Tổng quan":"Tổng quan hệ thống","Quản lý sinh viên":"Quản lý sinh viên","Hồ sơ đăng ký":"Hồ sơ đăng ký xét danh hiệu","Tiêu chí & minh chứng":"Tiêu chí & minh chứng","Thẩm định hồ sơ":"Thẩm định hồ sơ","Kết quả xét chọn":"Kết quả xét chọn","Thống kê báo cáo":"Thống kê & báo cáo","Quản lý tài khoản":"Quản lý tài khoản","Cấu hình hệ thống":"Cấu hình hệ thống"};
 
 export default function Dashboard(){
- const [active,setActive]=useState("Tổng quan"); const [mobile,setMobile]=useState(false); const [search,setSearch]=useState(""); const [year,setYear]=useState("2026 – 2027"); const [account,setAccount]=useState<{fullName:string;role:string}|null>(null);\n useEffect(()=>{fetch("/api/auth/session").then(r=>r.ok?r.json():null).then(data=>{if(data?.user)setAccount(data.user)}).catch(()=>{});},[]);
+ const [active,setActive]=useState("Tổng quan"); const [mobile,setMobile]=useState(false); const [search,setSearch]=useState(""); const [year,setYear]=useState("2026 – 2027"); const [account,setAccount]=useState<{fullName:string;role:string}|null>(null);
+ useEffect(()=>{fetch("/api/auth/session").then(r=>r.ok?r.json():null).then(data=>{if(data?.user)setAccount(data.user)}).catch(()=>{});},[]);
  const filtered=useMemo(()=>students.filter(s=>[s.name,s.className,s.faculty,s.status].join(" ").toLowerCase().includes(search.toLowerCase())),[search]);
  async function handleLogout(){ await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login"); }
  return <div className="app-shell">
