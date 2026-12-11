@@ -5,8 +5,8 @@ Hệ thống quản lý phong trào và xét chọn danh hiệu Sinh viên 5 t�
 ## Công nghệ
 - Next.js App Router, React, TypeScript
 - Tailwind CSS 4
-- Prisma ORM + PostgreSQL (schema khởi tạo)
-- Zod, React Hook Form (dùng cho các biểu mẫu nghiệp vụ tiếp theo)
+- Prisma ORM + PostgreSQL
+- Zod, bcryptjs, jose
 
 ## Chạy local
 Yêu cầu Node.js 20.9+.
@@ -14,16 +14,35 @@ Yêu cầu Node.js 20.9+.
 ```bash
 npm install
 cp .env.example .env
+npm run db:generate
 npm run dev
 ```
 
 Mở http://localhost:3000.
 
-## Phân hệ
-- Cổng sinh viên: hồ sơ cá nhân, đăng ký đợt xét, kê khai 5 tiêu chí, minh chứng.
+## Cấu hình môi trường
+- `DATABASE_URL`: chuỗi kết nối PostgreSQL.
+- `NEXTAUTH_SECRET`: khóa ký phiên đăng nhập, cần là chuỗi ngẫu nhiên dài tối thiểu 32 ký tự. Không đưa khóa này lên GitHub.
+- Khi cập nhật biến môi trường trên Vercel, cần triển khai lại ứng dụng.
+
+## Phân hệ dự kiến
+- Cổng sinh viên: hồ sơ cá nhân, đăng ký đợt xét, kê khai 5 tiêu chí, tải minh chứng.
 - Liên chi Hội cấp khoa: tiếp nhận, kiểm tra, yêu cầu bổ sung, đề xuất hồ sơ.
 - Hội Sinh viên cấp trường: cấu hình năm học/đợt xét/tiêu chí, thẩm định, xét duyệt, công bố.
 - Báo cáo: tổng hợp theo khoa, lớp, năm học và tiêu chí.
 
-## Lưu ý quan trọng
-Bản đầu tiên là nền móng giao diện và cấu trúc dự án. Dữ liệu hiển thị trên dashboard là dữ liệu minh họa, chưa phải số liệu chính thức. Chưa bật xác thực thật, upload minh chứng thật hoặc workflow ghi dữ liệu vào PostgreSQL. Không dùng bản demo để công bố kết quả xét chọn.
+## Tình trạng triển khai
+- Đã kết nối biểu mẫu đăng nhập với API xác thực tài khoản trong PostgreSQL.
+- Mật khẩu được kiểm tra bằng bcrypt; phiên đăng nhập dùng JWT ký HS256 và cookie HttpOnly.
+- Các trang ứng dụng được middleware bảo vệ; có API đăng xuất.
+- Vai trò tài khoản được đưa vào phiên đăng nhập. Phân quyền chi tiết theo từng màn hình/API sẽ triển khai ở bước RBAC tiếp theo.
+- Cần cấu hình PostgreSQL và `NEXTAUTH_SECRET` trước khi đăng nhập thực tế. Tài khoản phải được tạo trong bảng `User` với `passwordHash` là bcrypt hash; không lưu mật khẩu dạng văn bản.
+- Dashboard hiện vẫn có dữ liệu minh họa. Chưa bật upload minh chứng thật, đồng bộ dữ liệu sinh viên hoặc quy trình ghi nhận hồ sơ thực tế.
+- Không dùng số liệu minh họa để công bố kết quả xét chọn.
+
+## Lộ trình tiếp theo
+1. Hoàn tất kết nối PostgreSQL, migration và tài khoản quản trị ban đầu.
+2. Phân quyền RBAC cho sinh viên, cán bộ cấp khoa, cán bộ cấp trường và quản trị hệ thống.
+3. Xây dựng cổng sinh viên và quy trình đăng ký hồ sơ/đính kèm minh chứng.
+4. Xây dựng màn hình thẩm định, yêu cầu bổ sung, phê duyệt và công bố kết quả.
+5. Báo cáo, xuất Excel/PDF và nhật ký kiểm toán.
