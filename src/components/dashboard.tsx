@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { LayoutDashboard, Users, ClipboardList, BadgeCheck, FileCheck2, Settings, ChartNoAxesCombined, Bell, Menu, Search, Download, Plus, ChevronRight, CalendarDays, ShieldCheck, BookOpen, X } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardList, BadgeCheck, FileCheck2, Settings, ChartNoAxesCombined, Bell, Menu, Search, Download, Plus, ChevronRight, CalendarDays, ShieldCheck, BookOpen, X, LogOut } from "lucide-react";
 
 const navGroups = [
  {label:"TỔNG QUAN",items:[["Tổng quan",LayoutDashboard],["Quản lý sinh viên",Users],["Hồ sơ đăng ký",ClipboardList]]},
@@ -26,6 +26,7 @@ const titles:Record<string,string>={"Tổng quan":"Tổng quan hệ thống","Qu
 export default function Dashboard(){
  const [active,setActive]=useState("Tổng quan"); const [mobile,setMobile]=useState(false); const [search,setSearch]=useState(""); const [year,setYear]=useState("2026 – 2027");
  const filtered=useMemo(()=>students.filter(s=>[s.name,s.className,s.faculty,s.status].join(" ").toLowerCase().includes(search.toLowerCase())),[search]);
+ async function handleLogout(){ await fetch("/api/auth/logout",{method:"POST"}); window.location.assign("/login"); }
  return <div className="app-shell">
   <aside className={`sidebar ${mobile?"open":""}`}>
    <div className="brand"><div className="brand-mark">5T</div><div><strong>QNU STUDENT 5 GOOD</strong><small>HỆ THỐNG QUẢN LÝ DANH HIỆU</small></div></div>
@@ -33,7 +34,7 @@ export default function Dashboard(){
    <div className="sidebar-bottom"><div className="user-mini"><div className="avatar">HSV</div><div><b>Quản trị viên cấp trường</b><small>Hội Sinh viên QNU</small></div></div></div>
   </aside>
   <main className="main">
-   <header className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="icon-btn mobile-menu" onClick={()=>setMobile(!mobile)} aria-label="Mở menu">{mobile?<X size={15}/>:<Menu size={15}/>}</button><div className="crumb">Hệ thống / <b>{active}</b></div></div><div className="top-actions"><button className="icon-btn" aria-label="Tìm kiếm"><Search size={14}/></button><button className="icon-btn" aria-label="Thông báo"><Bell size={14}/><i className="dot"/></button><div className="top-user"><div className="avatar">HSV</div><span>Quản trị viên</span></div></div></header>
+   <header className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="icon-btn mobile-menu" onClick={()=>setMobile(!mobile)} aria-label="Mở menu">{mobile?<X size={15}/>:<Menu size={15}/>}</button><div className="crumb">Hệ thống / <b>{active}</b></div></div><div className="top-actions"><button className="icon-btn" aria-label="Tìm kiếm"><Search size={14}/></button><button className="icon-btn" aria-label="Thông báo"><Bell size={14}/><i className="dot"/></button><div className="top-user"><div className="avatar">HSV</div><span>Quản trị viên</span></div><button className="icon-btn" onClick={handleLogout} aria-label="Đăng xuất" title="Đăng xuất"><LogOut size={14}/></button></div></header>
    <div className="content">
     <div className="page-head"><div><div className="eyebrow">HỘI SINH VIÊN VIỆT NAM · TRƯỜNG ĐẠI HỌC QUY NHƠN</div><h1>{titles[active]}</h1><p>Quản lý và theo dõi công tác xét chọn danh hiệu Sinh viên 5 tốt toàn trường.</p></div><div className="actions" style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}><select value={year} onChange={e=>setYear(e.target.value)} style={{border:"1px solid #e2eaf1",borderRadius:9,padding:"9px 11px",fontSize:10,color:"#45617b",background:"white"}}><option>2026 – 2027</option><option>2025 – 2026</option><option>2024 – 2025</option></select><button className="btn btn-primary"><Plus size={13}/> Tạo đợt xét</button></div></div>
     {active==="Tổng quan"?<>
