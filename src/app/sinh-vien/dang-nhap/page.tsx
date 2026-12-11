@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, CheckCircle2, Eye, EyeOff, GraduationCap, LockKeyhole, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Eye, EyeOff, GraduationCap, LockKeyhole, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 
 export default function StudentLoginPage() {
   const [studentCode, setStudentCode] = useState("");
