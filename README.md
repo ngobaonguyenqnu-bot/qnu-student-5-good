@@ -15,11 +15,15 @@ Yêu cầu Node.js 20.9+.
 npm install
 cp .env.example .env
 npm run db:generate
+npm run db:push
 npm run db:seed
 npm run dev
 ```
 
 Mở http://localhost:3000.
+
+## Khởi tạo cơ sở dữ liệu lần đầu
+Sau khi điền `DATABASE_URL` trong `.env`, chạy `npm run db:push` để đồng bộ schema Prisma lên PostgreSQL. Sau đó khai báo `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` và chạy `npm run db:seed` để tạo tài khoản quản trị đầu tiên. Với môi trường đã quản lý migration, dùng `npm run db:migrate:deploy` khi đã có migration được tạo và kiểm tra trong repository.
 
 ## Cấu hình môi trường
 - `DATABASE_URL`: chuỗi kết nối PostgreSQL.
