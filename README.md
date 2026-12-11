@@ -15,6 +15,7 @@ Yêu cầu Node.js 20.9+.
 npm install
 cp .env.example .env
 npm run db:generate
+npm run db:seed
 npm run dev
 ```
 
@@ -23,6 +24,7 @@ Mở http://localhost:3000.
 ## Cấu hình môi trường
 - `DATABASE_URL`: chuỗi kết nối PostgreSQL.
 - `NEXTAUTH_SECRET`: khóa ký phiên đăng nhập, cần là chuỗi ngẫu nhiên dài tối thiểu 32 ký tự. Không đưa khóa này lên GitHub.
+- `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`: chỉ dùng để tạo tài khoản quản trị đầu tiên bằng lệnh `npm run db:seed`; mật khẩu cần tối thiểu 12 ký tự và không commit các giá trị thật.
 - Khi cập nhật biến môi trường trên Vercel, cần triển khai lại ứng dụng.
 
 ## Phân hệ dự kiến
@@ -36,7 +38,7 @@ Mở http://localhost:3000.
 - Mật khẩu được kiểm tra bằng bcrypt; phiên đăng nhập dùng JWT ký HS256 và cookie HttpOnly.
 - Các trang ứng dụng được middleware bảo vệ; có API đăng xuất.
 - Vai trò tài khoản được đưa vào phiên đăng nhập. Phân quyền chi tiết theo từng màn hình/API sẽ triển khai ở bước RBAC tiếp theo.
-- Cần cấu hình PostgreSQL và `NEXTAUTH_SECRET` trước khi đăng nhập thực tế. Tài khoản phải được tạo trong bảng `User` với `passwordHash` là bcrypt hash; không lưu mật khẩu dạng văn bản.
+- Cần cấu hình PostgreSQL và `NEXTAUTH_SECRET` trước khi đăng nhập thực tế. Dùng các biến `SEED_ADMIN_*` trong môi trường local để tạo tài khoản quản trị ban đầu bằng `npm run db:seed`; script lưu mật khẩu dưới dạng bcrypt hash, không lưu mật khẩu dạng văn bản.
 - Dashboard hiện vẫn có dữ liệu minh họa. Chưa bật upload minh chứng thật, đồng bộ dữ liệu sinh viên hoặc quy trình ghi nhận hồ sơ thực tế.
 - Không dùng số liệu minh họa để công bố kết quả xét chọn.
 
