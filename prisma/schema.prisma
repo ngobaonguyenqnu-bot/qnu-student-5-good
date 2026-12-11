@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  FACULTY_REVIEWER
+  UNIVERSITY_REVIEWER
+  SYSTEM_ADMIN
+}
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  FACULTY_REVIEW
+  NEEDS_REVISION
+  UNIVERSITY_REVIEW
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum EvidenceStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  NEEDS_REVISION
+}
+
+model Faculty {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  name      String
+  isActive  Boolean   @default(true)
+  students  Student[]
+  users     User[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  role         UserRole  @default(STUDENT)
+  isActive     Boolean   @default(true)
+  facultyId    String?
+  faculty      Faculty?  @relation(fields: [facultyId], references: [id])
+  student      Student?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Student {
+  id          String        @id @default(cuid())
+  studentCode String        @unique
+  fullName    String
+  className   String
+  course      String?
+  email       String?
+  phone       String?
+  facultyId   String
+  faculty     Faculty       @relation(fields: [facultyId], references: [id])
+  userId      String?       @unique
+  user        User?         @relation(fields: [userId], references: [id])
+  applications Application[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model AcademicYear {
+  id        String         @id @default(cuid())
+  name      String         @unique
+  startsAt  DateTime?
+  endsAt    DateTime?
+  isActive  Boolean        @default(false)
+  periods   AwardPeriod[]
+  createdAt DateTime       @default(now())
+}
+
+model AwardPeriod {
+  id            String        @id @default(cuid())
+  name          String
+  academicYearId String
+  academicYear  AcademicYear  @relation(fields: [academicYearId], references: [id])
+  opensAt       DateTime?
+  closesAt      DateTime?
+  isPublished   Boolean       @default(false)
+  criteria      Criterion[]
+  applications  Application[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  @@unique([academicYearId, name])
+}
+
+model Criterion {
+  id           String             @id @default(cuid())
+  periodId     String
+  period       AwardPeriod        @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  code         String
+  name         String
+  description  String?
+  sortOrder    Int                @default(0)
+  requirements CriterionRequirement[]
+  achievements Achievement[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  @@unique([periodId, code])
+}
+
+model CriterionRequirement {
+  id          String    @id @default(cuid())
+  criterionId String
+  criterion   Criterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  isRequired  Boolean   @default(true)
+  sortOrder   Int       @default(0)
+}
+
+model Application {
+  id          String            @id @default(cuid())
+  studentId   String
+  student     Student           @relation(fields: [studentId], references: [id])
+  periodId    String
+  period      AwardPeriod       @relation(fields: [periodId], references: [id])
+  status      ApplicationStatus @default(DRAFT)
+  submittedAt DateTime?
+  achievements Achievement[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  @@unique([studentId, periodId])
+}
+
+model Achievement {
+  id            String       @id @default(cuid())
+  applicationId String
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  criterionId   String
+  criterion     Criterion    @relation(fields: [criterionId], references: [id])
+  title         String
+  description   String?
+  achievedAt    DateTime?
+  evidences     Evidence[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Evidence {
+  id            String         @id @default(cuid())
+  achievementId String
+  achievement   Achievement   @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  fileName      String
+  fileUrl       String
+  mimeType      String?
+  fileSize      Int?
+  status        EvidenceStatus @default(PENDING)
+  reviewerNote  String?
+  uploadedAt    DateTime       @default(now())
+}
+
+model Evaluation {
+  id            String      @id @default(cuid())
+  applicationId String
+  reviewerId    String
+  stage         String
+  decision      String
+  note          String?
+  createdAt     DateTime    @default(now())
+  @@index([applicationId, createdAt])
+}
+
+model ApprovalLog {
+  id            String   @id @default(cuid())
+  applicationId String
+  actorId       String
+  action        String
+  fromStatus    String?
+  toStatus      String?
+  note          String?
+  createdAt     DateTime @default(now())
+  @@index([applicationId, createdAt])
+}
